@@ -1,6 +1,7 @@
-console.log("a basic app for rest api")
+import express from 'express'
+import cors from 'cors'
 
-const express = require("express")
+
 
 const app = express();
 
@@ -10,7 +11,7 @@ app.get('/', (req, res) => {
     res.send("Hello World")
 })
 
-app.get("/login", (req, res) => {
+app.get("/api/v1/login", (req, res) => {
     res.send("login api ")
 })
 
