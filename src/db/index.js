@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { DB_NAME } from "../constants.js";
-import express from 'express'
+// import express from 'express'
 
 // for database always wrap in try and catch block 
 // database call is asyncronus so use async and await approach
