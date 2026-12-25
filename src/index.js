@@ -1,5 +1,6 @@
 import dotenv from "dotenv"
 import connectDB from "./db/index.js";
+import { app } from "./app.js";
 
 dotenv.config({
     path: './env'
@@ -13,5 +14,5 @@ connectDB()
     })
 })
 .catch((error) => {
-    console.log("unable to connect to mongodb, file - src/index.js", error)
+    console.log("unable to run server, file - src/index.js", error)
 })

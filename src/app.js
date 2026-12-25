@@ -15,6 +15,12 @@ app.use(express.urlencoded({extended: true, limit: "16kb"}))
 app.use(express.static("public"))
 app.use(cookieParser())
 
+// import routes
+import userRouter from './routes/user.routes.js'
+
+// declare routes
+app.use("/api/v1/users", userRouter) // => https://localhost:3000/api/v1/users/register, the user will be prefix in the url
+
 
 
 export { app }
