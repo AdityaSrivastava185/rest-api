@@ -3,6 +3,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { User } from "../models/user.models.js"; // this user model can call directly to db
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import jwt from "jsonwebtoken"
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -85,7 +86,7 @@ export const loginUser = asyncHandler(async (req, res) => {
   // 1. take the email and password from the user
   const { email, username, password } = req.body;
   // 2. check the user has entered the details for both email and password
-  if (!username || !email) {
+  if (!(username || email)) {
     throw new ApiError(400, "please enter email or username");
   }
   if (!password) {
@@ -157,3 +158,37 @@ export const logoutUser = asyncHandler(async (req, res) => {
    new ApiResponse(200, {}, "user logged out")
   )
 });
+
+// refresh access token
+
+export const refreshAccessToken = asyncHandler(async (req, res) => {
+   try{
+      const refreshTokenIncoming = req.cookies.refreshToken || req.body.refreshToken
+   if(!refreshTokenIncoming){
+      throw new ApiError(400, "incoming refresh token not found")
+   }
+   const decodedToken = await jwt.verify(
+      refreshTokenIncoming, process.env.REFRESH_TOKEN_SECRET
+   )
+   const user = await User.findById(decodedToken?._id)
+   if(!user){
+      throw new ApiError(400, "user not found, invalid refresh token")
+   }
+   if(refreshTokenIncoming !== user?.refreshToken){
+      throw new ApiError(401, "refresh token is expired or invalid")
+   }
+   const {accessToken, newrefreshToken} = await generateAccessAndRefreshTokens(user?._id)
+   const options = {
+      httpOnly: true,
+      secure: true
+   }
+   return res.status(200)
+   .cookie("accessToken", accessToken, options)
+   .cookie("refreshToken", newrefreshToken, options)
+   .json(
+      new ApiResponse(200, {accessToken, newrefreshToken}, "Access token has been refreshed")
+   )
+   } catch(error){
+      throw new ApiError(500, "something went wrong user.controller.js while generating refreshAccessToken ")
+   }
+})
