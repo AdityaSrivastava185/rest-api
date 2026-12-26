@@ -3,7 +3,7 @@ import connectDB from "./db/index.js";
 import { app } from "./app.js";
 
 dotenv.config({
-    path: './env'
+    path: './.env'
 })
 
 // since the db connection is asynchronus it returns the promise and we can utilise the .then and .catch for db instance

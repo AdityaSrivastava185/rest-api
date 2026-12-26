@@ -9,6 +9,7 @@ const connectDB = async () => {
     try {
         const connectionInstance = await mongoose.connect(`${process.env.MONGODB_URI}/${DB_NAME}`)
         console.log(`\n Mongodb connected !! DB HOST- ${connectionInstance.connection.host}`)
+        console.log(`${process.env.MONGODB_URI}/${DB_NAME}`);
     } catch (error) {
         console.log("Error while connecting to mongodb and error from src/db/index.js - ", error)
         process.exit(1)

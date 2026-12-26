@@ -19,8 +19,7 @@ app.use(cookieParser())
 import userRouter from './routes/user.routes.js'
 
 // declare routes
-app.use("/api/v1/users", userRouter) // => https://localhost:3000/api/v1/users/register, the user will be prefix in the url
-
-
+// => https://localhost:3000/api/v1/users/register, the user will be prefix in the url
+app.use("/api/v1/users", userRouter) 
 
 export { app }
