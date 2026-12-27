@@ -4,6 +4,7 @@ import { User } from "../models/user.models.js"; // this user model can call dir
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import jwt from "jsonwebtoken"
+import mongoose from "mongoose";
 
 const generateAccessAndRefreshTokens = async (userId) => {
   try {
@@ -343,4 +344,54 @@ export const getUserChannelProfile = asyncHandler(async(req, res) => {
   }
   return res.status(200)
   .json(new ApiResponse(200, channel[0], "user channel fetched"))
+})
+
+ // get the watch history of the user
+export const getUserWatchHistory = asyncHandler(async(req, res) => {
+  const user = await User.aggregate([
+    {
+      $match : {
+        _id: new mongoose.Types.ObjectId(req.user?._id)
+      }
+    },
+    {
+      // lookup in videos model
+      $lookup: {
+        from: "videos",
+        localField: "watchHistory",
+        foreignField: "_id",
+        as: "watchHistory",
+        pipeline: [
+          {
+            // lookup in users model
+            $lookup: {
+              from: "users",
+              localField: "owner",
+              foreignField: "_id",
+              as: "owner",
+              // projecting the data we want to structure
+              pipeline: [
+                {
+                  $project: {
+                    fullName: 1,
+                    username: 1,
+                    avatar: 1
+                  }
+                },
+                {
+                  $addFields: {
+                    owner: {
+                      $first: "$owner"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ])
+  return res.status(200)
+  .json(new ApiResponse(200, user[0]?.watchHistory, "watch history of user fetched"))
 })
